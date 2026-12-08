@@ -26,7 +26,7 @@ export function NavMenu({ admin }: { admin: boolean }) {
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute left-0 z-50 mt-2 w-48 overflow-hidden rounded-lg border border-slate-700 bg-slate-900 text-sm shadow-xl">
+          <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-lg border border-slate-700 bg-slate-900 text-sm shadow-xl">
             {admin ? (
               <>
                 <Link
