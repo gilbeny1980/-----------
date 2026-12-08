@@ -6,6 +6,7 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/room-entry",
   "/transformers-status",
+  "/on-call",
   "/api/open-faults/sync",
   "/api/telegram/customer",
   "/api/telegram/admin",

@@ -27,11 +27,18 @@ export function NavMenu({ admin }: { admin: boolean }) {
             onClick={() => setIsOpen(false)}
           />
           <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-lg border border-slate-700 bg-slate-900 text-sm shadow-xl">
+            <Link
+              href="/"
+              className="block px-4 py-2 hover:bg-slate-800"
+              onClick={() => setIsOpen(false)}
+            >
+              חזרה למסך הבית
+            </Link>
             {admin ? (
               <>
                 <Link
                   href="/projects"
-                  className="block px-4 py-2 hover:bg-slate-800"
+                  className="block border-t border-slate-700 px-4 py-2 hover:bg-slate-800"
                   onClick={() => setIsOpen(false)}
                 >
                   פרויקטים
@@ -111,7 +118,7 @@ export function NavMenu({ admin }: { admin: boolean }) {
             ) : (
               <Link
                 href="/login"
-                className="block px-4 py-2 hover:bg-slate-800"
+                className="block border-t border-slate-700 px-4 py-2 hover:bg-slate-800"
                 onClick={() => setIsOpen(false)}
               >
                 כניסת מנהל
