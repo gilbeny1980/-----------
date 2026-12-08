@@ -28,6 +28,34 @@ export function getAvailableMonths(): string[] {
   return MONTH_ORDER.filter((m) => m in DATA);
 }
 
+export function getAllMonths(): string[] {
+  return MONTH_ORDER;
+}
+
+const EMPLOYEE_COLORS = [
+  "text-sky-300",
+  "text-emerald-300",
+  "text-fuchsia-300",
+  "text-violet-300",
+  "text-rose-300",
+  "text-lime-300",
+  "text-cyan-300",
+  "text-orange-300",
+  "text-pink-300",
+];
+
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash);
+}
+
+export function getEmployeeColor(name: string): string {
+  return EMPLOYEE_COLORS[hashString(name) % EMPLOYEE_COLORS.length];
+}
+
 export function getMonthRoster(month: string): MonthRoster | null {
   return DATA[month] ?? null;
 }

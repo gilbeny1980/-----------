@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
+  getAllMonths,
   getAvailableMonths,
   getCalendarWeeks,
+  getEmployeeColor,
   getMonthRoster,
 } from "@/lib/onCallSchedule/data";
 
@@ -20,12 +22,13 @@ export default async function OnCallPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const months = getAvailableMonths();
+  const months = getAllMonths();
+  const availableMonths = getAvailableMonths();
   const { month: monthParam } = await searchParams;
   const month =
     monthParam && months.includes(monthParam)
       ? monthParam
-      : months[months.length - 1];
+      : availableMonths[availableMonths.length - 1];
   const roster = getMonthRoster(month);
 
   return (
@@ -95,7 +98,7 @@ export default async function OnCallPage({
                                   cell.name
                                     ? cell.isWeekend
                                       ? "text-amber-300"
-                                      : "text-emerald-300"
+                                      : getEmployeeColor(cell.name)
                                     : "text-slate-600"
                                 }`}
                               >
@@ -122,8 +125,10 @@ export default async function OnCallPage({
                       key={name}
                       className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/60 px-3 py-2"
                     >
-                      <span className="text-slate-300">{name}</span>
-                      <span className="font-bold text-emerald-300">
+                      <span className={`font-bold ${getEmployeeColor(name)}`}>
+                        {name}
+                      </span>
+                      <span className="font-bold text-slate-300">
                         {count}
                       </span>
                     </div>
