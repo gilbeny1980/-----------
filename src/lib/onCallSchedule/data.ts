@@ -69,6 +69,7 @@ export type CalendarCell = {
   dayNum: number;
   name: string | null;
   isWeekend: boolean;
+  isFriday: boolean;
 } | null;
 
 const YEAR = 2026;
@@ -87,6 +88,7 @@ export function getCalendarWeeks(month: MonthRoster): CalendarCell[][] {
       dayNum: day,
       name: month.days[iso] ?? null,
       isWeekend: weekday === 5 || weekday === 6,
+      isFriday: weekday === 5,
     });
   }
   while (cells.length % 7 !== 0) cells.push(null);

@@ -96,7 +96,7 @@ export default async function OnCallPage({
                               <span
                                 className={`mt-1 text-xs font-bold leading-tight sm:text-sm ${
                                   cell.name
-                                    ? cell.isWeekend
+                                    ? cell.isFriday
                                       ? "text-amber-300"
                                       : getEmployeeColor(cell.name)
                                     : "text-slate-600"
