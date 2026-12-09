@@ -1,7 +1,8 @@
-import roster from "./roster-2026.json";
+import roster from "./roster.json";
 
 export type MonthRoster = {
   monthNum: number;
+  year: number;
   employees: string[];
   days: Record<string, string | null>;
   totals: Record<string, number>;
@@ -22,10 +23,24 @@ const MONTH_ORDER = [
   "דצמבר",
 ];
 
-const DATA = roster as Record<string, MonthRoster>;
+const DATA = roster as Record<string, Record<string, MonthRoster>>;
 
-export function getAvailableMonths(): string[] {
-  return MONTH_ORDER.filter((m) => m in DATA);
+export function getAvailableYears(): string[] {
+  return Object.keys(DATA).sort();
+}
+
+export function getAllYears(): string[] {
+  const available = getAvailableYears();
+  if (available.length === 0) return [];
+  const nextYear = String(Number(available[available.length - 1]) + 1);
+  return available.includes(nextYear)
+    ? available
+    : [...available, nextYear];
+}
+
+export function getAvailableMonths(year: string): string[] {
+  const months = DATA[year] ?? {};
+  return MONTH_ORDER.filter((m) => m in months);
 }
 
 export function getAllMonths(): string[] {
@@ -56,8 +71,8 @@ export function getEmployeeColor(name: string): string {
   return EMPLOYEE_COLORS[hashString(name) % EMPLOYEE_COLORS.length];
 }
 
-export function getMonthRoster(month: string): MonthRoster | null {
-  return DATA[month] ?? null;
+export function getMonthRoster(year: string, month: string): MonthRoster | null {
+  return DATA[year]?.[month] ?? null;
 }
 
 export function getSortedDays(month: MonthRoster): [string, string | null][] {
@@ -72,17 +87,15 @@ export type CalendarCell = {
   isFriday: boolean;
 } | null;
 
-const YEAR = 2026;
-
 export function getCalendarWeeks(month: MonthRoster): CalendarCell[][] {
-  const firstWeekday = new Date(YEAR, month.monthNum - 1, 1).getDay();
-  const daysInMonth = new Date(YEAR, month.monthNum, 0).getDate();
+  const firstWeekday = new Date(month.year, month.monthNum - 1, 1).getDay();
+  const daysInMonth = new Date(month.year, month.monthNum, 0).getDate();
 
   const cells: CalendarCell[] = [];
   for (let i = 0; i < firstWeekday; i++) cells.push(null);
   for (let day = 1; day <= daysInMonth; day++) {
-    const iso = `${YEAR}-${String(month.monthNum).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const weekday = new Date(YEAR, month.monthNum - 1, day).getDay();
+    const iso = `${month.year}-${String(month.monthNum).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const weekday = new Date(month.year, month.monthNum - 1, day).getDay();
     cells.push({
       date: iso,
       dayNum: day,
