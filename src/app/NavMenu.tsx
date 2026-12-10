@@ -51,6 +51,13 @@ export function NavMenu({ admin }: { admin: boolean }) {
                   חשמלאים
                 </Link>
                 <Link
+                  href="/on-call"
+                  className="block px-4 py-2 hover:bg-slate-800"
+                  onClick={() => setIsOpen(false)}
+                >
+                  לוח שנה חשמליה
+                </Link>
+                <Link
                   href="/announcements"
                   className="block px-4 py-2 hover:bg-slate-800"
                   onClick={() => setIsOpen(false)}

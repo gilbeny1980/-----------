@@ -12,6 +12,7 @@ import {
   getEmployeeColor,
   type CalendarCell,
 } from "@/lib/onCallSchedule/data";
+import type { Holiday } from "@/lib/onCallSchedule/holidays";
 
 const WEEKDAY_HEADERS = [
   "ראשון",
@@ -23,13 +24,19 @@ const WEEKDAY_HEADERS = [
   "שבת",
 ];
 
+type Birthday = { date: string; name: string };
+
 export function CalendarGrid({
   weeks,
   notes: initialNotes,
+  holidays,
+  birthdays,
   admin,
 }: {
   weeks: CalendarCell[][];
   notes: CalendarNote[];
+  holidays: Holiday[];
+  birthdays: Birthday[];
   admin: boolean;
 }) {
   const [notes, setNotes] = useState(initialNotes);
@@ -46,6 +53,20 @@ export function CalendarGrid({
     const arr = notesByDate.get(n.date) ?? [];
     arr.push(n);
     notesByDate.set(n.date, arr);
+  }
+
+  const holidaysByDate = new Map<string, Holiday[]>();
+  for (const h of holidays) {
+    const arr = holidaysByDate.get(h.date) ?? [];
+    arr.push(h);
+    holidaysByDate.set(h.date, arr);
+  }
+
+  const birthdaysByDate = new Map<string, Birthday[]>();
+  for (const b of birthdays) {
+    const arr = birthdaysByDate.get(b.date) ?? [];
+    arr.push(b);
+    birthdaysByDate.set(b.date, arr);
   }
 
   function selectDay(date: string) {
@@ -76,6 +97,8 @@ export function CalendarGrid({
   }
 
   const selectedNotes = selected ? (notesByDate.get(selected) ?? []) : [];
+  const selectedHolidays = selected ? (holidaysByDate.get(selected) ?? []) : [];
+  const selectedBirthdays = selected ? (birthdaysByDate.get(selected) ?? []) : [];
 
   return (
     <>
@@ -105,6 +128,17 @@ export function CalendarGrid({
               <tr key={wi}>
                 {week.map((cell, di) => {
                   const dayNotes = cell ? (notesByDate.get(cell.date) ?? []) : [];
+                  const dayHolidays = cell
+                    ? (holidaysByDate.get(cell.date) ?? [])
+                    : [];
+                  const dayBirthdays = cell
+                    ? (birthdaysByDate.get(cell.date) ?? [])
+                    : [];
+                  const icons = [
+                    ...dayHolidays.map((h) => h.icon),
+                    ...dayBirthdays.map(() => "🎂"),
+                    ...dayNotes.map((n) => getCategoryMeta(n.category).icon),
+                  ];
                   const isSelected = cell?.date === selected;
                   return (
                     <td
@@ -117,7 +151,9 @@ export function CalendarGrid({
                           ? "border-2 border-fuchsia-400"
                           : cell?.isToday
                             ? "border-2 border-sky-400"
-                            : "border-slate-800"
+                            : dayHolidays.length > 0
+                              ? "border-2 border-violet-500"
+                              : "border-slate-800"
                       } ${cell?.isWeekend ? "bg-amber-950/30" : "bg-slate-900"}`}
                     >
                       {cell && (
@@ -142,12 +178,9 @@ export function CalendarGrid({
                           >
                             {cell.name ?? "—"}
                           </span>
-                          {dayNotes.length > 0 && (
+                          {icons.length > 0 && (
                             <span className="mt-auto text-xs">
-                              {dayNotes
-                                .slice(0, 3)
-                                .map((n) => getCategoryMeta(n.category).icon)
-                                .join(" ")}
+                              {icons.slice(0, 3).join(" ")}
                             </span>
                           )}
                         </div>
@@ -187,9 +220,34 @@ export function CalendarGrid({
             </div>
           </div>
 
-          {selectedNotes.length === 0 ? (
-            <p className="text-xs text-slate-500">אין פרטים ליום זה</p>
-          ) : (
+          {selectedHolidays.length === 0 &&
+            selectedBirthdays.length === 0 &&
+            selectedNotes.length === 0 && (
+              <p className="text-xs text-slate-500">אין פרטים ליום זה</p>
+            )}
+
+          {(selectedHolidays.length > 0 || selectedBirthdays.length > 0) && (
+            <ul className="mb-1 space-y-1">
+              {selectedHolidays.map((h) => (
+                <li
+                  key={h.label}
+                  className="rounded bg-violet-950/50 px-2 py-1 text-xs text-violet-300"
+                >
+                  {h.icon} {h.label}
+                </li>
+              ))}
+              {selectedBirthdays.map((b) => (
+                <li
+                  key={b.name}
+                  className="rounded bg-slate-900/60 px-2 py-1 text-xs"
+                >
+                  🎂 יום הולדת: {b.name}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {selectedNotes.length > 0 && (
             <ul className="space-y-1">
               {selectedNotes.map((n) => {
                 const meta = getCategoryMeta(n.category);

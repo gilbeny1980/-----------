@@ -29,13 +29,16 @@ export function getAvailableYears(): string[] {
   return Object.keys(DATA).sort();
 }
 
+const MIN_YEAR = 2026;
+const YEARS_AHEAD = 3;
+
 export function getAllYears(): string[] {
-  const available = getAvailableYears();
-  if (available.length === 0) return [];
-  const nextYear = String(Number(available[available.length - 1]) + 1);
-  return available.includes(nextYear)
-    ? available
-    : [...available, nextYear];
+  const available = getAvailableYears().map(Number);
+  const currentYear = new Date().getFullYear();
+  const latest = Math.max(MIN_YEAR, currentYear, ...available) + YEARS_AHEAD;
+  const years: string[] = [];
+  for (let y = MIN_YEAR; y <= latest; y++) years.push(String(y));
+  return years;
 }
 
 export function getAvailableMonths(year: string): string[] {
@@ -45,6 +48,21 @@ export function getAvailableMonths(year: string): string[] {
 
 export function getAllMonths(): string[] {
   return MONTH_ORDER;
+}
+
+export function getMonthNum(month: string): number {
+  return MONTH_ORDER.indexOf(month) + 1;
+}
+
+export function getMonthNameByNum(num: number): string {
+  return MONTH_ORDER[num - 1];
+}
+
+export function getOnCallForDate(dateIso: string): string | null {
+  const [year, monthStr] = dateIso.split("-");
+  const monthName = getMonthNameByNum(Number(monthStr));
+  const roster = getMonthRoster(year, monthName);
+  return roster?.days[dateIso] ?? null;
 }
 
 const EMPLOYEE_COLORS = [
@@ -105,7 +123,7 @@ export type CalendarCell = {
 
 const ISRAEL_TIME_ZONE = "Asia/Jerusalem";
 
-function getTodayIso(): string {
+export function getTodayIso(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ISRAEL_TIME_ZONE }).format(
     new Date(),
   );

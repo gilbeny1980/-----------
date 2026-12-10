@@ -667,6 +667,15 @@ export async function getCalendarNotesForMonth(
   });
 }
 
+export async function getCalendarNotesForDate(
+  date: string,
+): Promise<CalendarNote[]> {
+  return prisma.calendarNote.findMany({
+    where: { date },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 export async function addCalendarNote(
   date: string,
   category: string,

@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 import {
   getAllMonths,
   getAllYears,
   getAvailableMonths,
-  getAvailableYears,
   getCalendarWeeks,
   getEmployeeColor,
+  getMonthNum,
   getMonthRoster,
+  type MonthRoster,
 } from "@/lib/onCallSchedule/data";
+import { getIsraeliHolidaysForMonth } from "@/lib/onCallSchedule/holidays";
 import { getCalendarNotesForMonth } from "@/app/actions";
 import { isAdmin } from "@/lib/role";
 import { CalendarGrid } from "./CalendarGrid";
@@ -20,26 +23,49 @@ export default async function OnCallPage({
   searchParams: Promise<{ year?: string; month?: string }>;
 }) {
   const years = getAllYears();
-  const availableYears = getAvailableYears();
   const months = getAllMonths();
   const { year: yearParam, month: monthParam } = await searchParams;
+  const now = new Date();
+  const currentMonthName = months[now.getMonth()];
+
   const year =
-    yearParam && years.includes(yearParam)
-      ? yearParam
-      : availableYears[availableYears.length - 1];
+    yearParam && years.includes(yearParam) ? yearParam : String(now.getFullYear());
   const availableMonths = getAvailableMonths(year);
   const month =
     monthParam && months.includes(monthParam)
       ? monthParam
-      : availableMonths[availableMonths.length - 1];
-  const roster = month ? getMonthRoster(year, month) : null;
+      : availableMonths.length > 0
+        ? availableMonths[availableMonths.length - 1]
+        : year === String(now.getFullYear())
+          ? currentMonthName
+          : months[0];
+
+  const monthNum = getMonthNum(month);
+  const roster: MonthRoster =
+    getMonthRoster(year, month) ??
+    ({
+      monthNum,
+      year: Number(year),
+      employees: [],
+      days: {},
+      totals: {},
+    } satisfies MonthRoster);
+  const hasRosterData = Object.keys(roster.days).length > 0;
 
   const admin = await isAdmin();
-  const notes = roster
-    ? await getCalendarNotesForMonth(
-        `${roster.year}-${String(roster.monthNum).padStart(2, "0")}`,
-      )
-    : [];
+  const yearMonth = `${year}-${String(monthNum).padStart(2, "0")}`;
+  const notes = await getCalendarNotesForMonth(yearMonth);
+  const holidays = getIsraeliHolidaysForMonth(Number(year), monthNum);
+
+  const electricians = await prisma.electrician.findMany({
+    where: { active: true, birthDate: { not: null } },
+  });
+  const birthdays = electricians
+    .filter((e) => e.birthDate!.getMonth() + 1 === monthNum)
+    .map((e) => ({
+      date: `${year}-${String(monthNum).padStart(2, "0")}-${String(e.birthDate!.getDate()).padStart(2, "0")}`,
+      name: e.name,
+    }));
 
   return (
     <div className="flex-1 bg-slate-950 p-4 text-white">
@@ -48,25 +74,23 @@ export default async function OnCallPage({
           <span>📅</span> לוח שנה חשמליה
         </h1>
 
-        {years.length > 1 && (
-          <div className="mb-3 flex flex-wrap gap-2">
-            {years.map((y) => (
-              <Link
-                key={y}
-                href={`/on-call?year=${encodeURIComponent(y)}`}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
-                  y === year
-                    ? "border-sky-600 bg-sky-900/50 text-sky-300"
-                    : "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500"
-                }`}
-              >
-                {y}
-              </Link>
-            ))}
-          </div>
-        )}
+        <div className="mb-3 flex flex-wrap gap-2">
+          {years.map((y) => (
+            <Link
+              key={y}
+              href={`/on-call?year=${encodeURIComponent(y)}`}
+              className={`rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
+                y === year
+                  ? "border-sky-600 bg-sky-900/50 text-sky-300"
+                  : "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500"
+              }`}
+            >
+              {y}
+            </Link>
+          ))}
+        </div>
 
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div dir="ltr" className="mb-4 flex flex-wrap justify-end gap-2">
           {months.map((m) => (
             <Link
               key={m}
@@ -82,39 +106,39 @@ export default async function OnCallPage({
           ))}
         </div>
 
-        {!roster ? (
-          <p className="p-6 text-center text-slate-400">אין נתונים לחודש זה</p>
-        ) : (
-          <>
-            <CalendarGrid
-              weeks={getCalendarWeeks(roster)}
-              notes={notes}
-              admin={admin}
-            />
+        {!hasRosterData && (
+          <p className="mb-3 text-xs text-slate-500">
+            אין עדיין נתוני כוננות לחודש זה - מוצגים חגים וימי הולדת בלבד
+          </p>
+        )}
 
-            {Object.keys(roster.totals).length > 0 && (
-              <div className="mt-4">
-                <h2 className="mb-2 text-sm font-bold text-slate-300">
-                  סה&quot;כ כוננויות לחודש
-                </h2>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {Object.entries(roster.totals).map(([name, count]) => (
-                    <div
-                      key={name}
-                      className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/60 px-3 py-2"
-                    >
-                      <span className={`font-bold ${getEmployeeColor(name)}`}>
-                        {name}
-                      </span>
-                      <span className="font-bold text-slate-300">
-                        {count}
-                      </span>
-                    </div>
-                  ))}
+        <CalendarGrid
+          weeks={getCalendarWeeks(roster)}
+          notes={notes}
+          holidays={holidays}
+          birthdays={birthdays}
+          admin={admin}
+        />
+
+        {Object.keys(roster.totals).length > 0 && (
+          <div className="mt-4">
+            <h2 className="mb-2 text-sm font-bold text-slate-300">
+              סה&quot;כ כוננויות לחודש
+            </h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {Object.entries(roster.totals).map(([name, count]) => (
+                <div
+                  key={name}
+                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/60 px-3 py-2"
+                >
+                  <span className={`font-bold ${getEmployeeColor(name)}`}>
+                    {name}
+                  </span>
+                  <span className="font-bold text-slate-300">{count}</span>
                 </div>
-              </div>
-            )}
-          </>
+              ))}
+            </div>
+          </div>
         )}
       </section>
     </div>

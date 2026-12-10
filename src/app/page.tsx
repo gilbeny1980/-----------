@@ -10,6 +10,8 @@ import { UpdatesTicker } from "./UpdatesTicker";
 import { WorkOrdersPanel } from "./WorkOrdersPanel";
 import { getWorkOrdersTitle } from "@/lib/settings";
 import { HEADER_CARD_CLASS } from "@/lib/uiStyles";
+import { getCalendarNotesForDate } from "@/app/actions";
+import { getCategoryMeta, getOnCallForDate, getTodayIso } from "@/lib/onCallSchedule/data";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,8 @@ function isBirthdayToday(birthDate: Date): boolean {
 }
 
 export default async function DisplayPage() {
+  const todayIso = getTodayIso();
+
   const [
     projects,
     announcements,
@@ -29,6 +33,7 @@ export default async function DisplayPage() {
     serviceCategories,
     workOrders,
     workOrdersTitle,
+    todayCalendarNotes,
   ] = await Promise.all([
     prisma.project.findMany({
       where: { active: true },
@@ -56,6 +61,7 @@ export default async function DisplayPage() {
       include: { electrician: { select: { name: true } } },
     }),
     getWorkOrdersTitle(),
+    getCalendarNotesForDate(todayIso),
   ]);
 
   const birthdayElectricians = electricians.filter((e) =>
@@ -69,7 +75,32 @@ export default async function DisplayPage() {
     createdAt: now,
   }));
 
-  const feedItems = [...birthdayFeedItems, ...announcements]
+  const onCallToday = getOnCallForDate(todayIso);
+  const onCallFeedItems = onCallToday
+    ? [
+        {
+          id: `on-call-${todayIso}`,
+          message: `📞 כונן חשמליה: ${onCallToday}`,
+          createdAt: now,
+        },
+      ]
+    : [];
+
+  const calendarNoteFeedItems = todayCalendarNotes.map((n) => {
+    const meta = getCategoryMeta(n.category);
+    return {
+      id: `calendar-note-${n.id}`,
+      message: `${meta.icon} ${meta.label}: ${n.text}`,
+      createdAt: now,
+    };
+  });
+
+  const feedItems = [
+    ...birthdayFeedItems,
+    ...onCallFeedItems,
+    ...calendarNoteFeedItems,
+    ...announcements,
+  ]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 15);
 
