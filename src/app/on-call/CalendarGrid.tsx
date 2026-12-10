@@ -56,6 +56,7 @@ export function CalendarGrid({
     CALENDAR_NOTE_CATEGORIES[0].id,
   );
   const [text, setText] = useState("");
+  const [details, setDetails] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const notesByDate = new Map<string, CalendarNote[]>();
@@ -83,6 +84,7 @@ export function CalendarGrid({
     setSelected((prev) => (prev === date ? null : date));
     setEditMode(false);
     setText("");
+    setDetails("");
   }
 
   function handleAdd() {
@@ -90,11 +92,18 @@ export function CalendarGrid({
     const date = selected;
     const chosenCategory = category;
     const chosenText = text.trim();
+    const chosenDetails = details.trim();
     startTransition(async () => {
-      const result = await addCalendarNote(date, chosenCategory, chosenText);
+      const result = await addCalendarNote(
+        date,
+        chosenCategory,
+        chosenText,
+        chosenDetails,
+      );
       if ("note" in result) {
         setNotes((prev) => [...prev, result.note]);
         setText("");
+        setDetails("");
       }
     });
   }
@@ -147,7 +156,9 @@ export function CalendarGrid({
                   const badges = [
                     ...dayHolidays.map((h) => h.label),
                     ...dayBirthdays.map(() => "🎂"),
-                    ...dayNotes.map((n) => getCategoryMeta(n.category).icon),
+                    ...dayNotes
+                      .filter((n) => n.category !== "on_call")
+                      .map((n) => getCategoryMeta(n.category).icon),
                   ];
                   const isSelected = cell?.date === selected;
                   return (
@@ -270,10 +281,21 @@ export function CalendarGrid({
                 return (
                   <li
                     key={n.id}
-                    className="flex items-center justify-between gap-2 rounded bg-slate-900/60 px-2 py-1 text-xs"
+                    className={`flex items-center justify-between gap-2 rounded px-2 py-1 text-xs ${
+                      n.category === "on_call"
+                        ? "bg-sky-950/50 text-sky-300"
+                        : "bg-slate-900/60"
+                    }`}
                   >
                     <span>
-                      {meta.icon} {meta.label}: {n.text}
+                      <span className="font-bold">
+                        {meta.icon} {meta.label}: {n.text}
+                      </span>
+                      {n.details && (
+                        <span className="mt-0.5 block text-[10px] text-slate-400">
+                          {n.details}
+                        </span>
+                      )}
                     </span>
                     {admin && editMode && (
                       <button
@@ -306,7 +328,19 @@ export function CalendarGrid({
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="פרטים..."
+                placeholder={
+                  category === "on_call"
+                    ? "שם העובד הכונן"
+                    : category === "birthday"
+                      ? "שם העובד"
+                      : "שם האירוע"
+                }
+                className="min-w-[120px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+              />
+              <input
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="מיקום / שעה (לא חובה)"
                 className="min-w-[140px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
               />
               <button

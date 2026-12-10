@@ -90,6 +90,7 @@ export function getEmployeeColor(name: string): string {
 }
 
 export const CALENDAR_NOTE_CATEGORIES = [
+  { id: "on_call", label: "כונן", icon: "📞" },
   { id: "training", label: "הדרכה", icon: "🎓" },
   { id: "location", label: "מיקום", icon: "📍" },
   { id: "birthday", label: "יום הולדת", icon: "🎂" },

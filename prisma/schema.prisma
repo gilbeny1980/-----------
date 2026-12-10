@@ -169,6 +169,7 @@ model CalendarNote {
   date      String
   category  String
   text      String
+  details   String?
   createdAt DateTime @default(now())
 
   @@index([date])

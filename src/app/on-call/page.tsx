@@ -56,6 +56,19 @@ export default async function OnCallPage({
   const admin = await isAdmin();
   const yearMonth = `${year}-${String(monthNum).padStart(2, "0")}`;
   const notes = await getCalendarNotesForMonth(yearMonth);
+  const hasAnyOnCallData =
+    hasRosterData || notes.some((n) => n.category === "on_call");
+
+  // Admin-entered "כונן" notes override (or fill in) the on-call name for
+  // that day, taking precedence over the spreadsheet-derived roster.
+  const mergedDays = { ...roster.days };
+  for (const note of notes) {
+    if (note.category === "on_call") {
+      mergedDays[note.date] = note.text;
+    }
+  }
+  const effectiveRoster: MonthRoster = { ...roster, days: mergedDays };
+
   const holidays = [
     ...getIsraeliHolidaysForMonth(Number(year), monthNum),
     ...getIslamicHolidaysForMonth(Number(year), monthNum),
@@ -110,14 +123,14 @@ export default async function OnCallPage({
           ))}
         </div>
 
-        {!hasRosterData && (
+        {!hasAnyOnCallData && (
           <p className="mb-3 text-xs text-slate-500">
             אין עדיין נתוני כוננות לחודש זה - מוצגים חגים וימי הולדת בלבד
           </p>
         )}
 
         <CalendarGrid
-          weeks={getCalendarWeeks(roster)}
+          weeks={getCalendarWeeks(effectiveRoster)}
           notes={notes}
           holidays={holidays}
           birthdays={birthdays}

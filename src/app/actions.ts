@@ -656,6 +656,7 @@ export type CalendarNote = {
   date: string;
   category: string;
   text: string;
+  details: string | null;
 };
 
 export async function getCalendarNotesForMonth(
@@ -680,6 +681,7 @@ export async function addCalendarNote(
   date: string,
   category: string,
   text: string,
+  details?: string,
 ): Promise<{ error: string } | { note: CalendarNote }> {
   await assertAdmin();
 
@@ -690,9 +692,15 @@ export async function addCalendarNote(
   if (!trimmedText) {
     return { error: "יש להזין טקסט" };
   }
+  const trimmedDetails = details?.trim();
 
   const note = await prisma.calendarNote.create({
-    data: { date, category, text: trimmedText },
+    data: {
+      date,
+      category,
+      text: trimmedText,
+      details: trimmedDetails ? trimmedDetails : null,
+    },
   });
 
   revalidatePath("/on-call");
