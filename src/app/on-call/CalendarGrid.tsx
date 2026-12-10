@@ -80,7 +80,7 @@ export function CalendarGrid({
   return (
     <>
       <div
-        dir="rtl"
+        dir="ltr"
         className="overflow-x-auto rounded-lg border border-slate-800"
       >
         <table className="w-full border-collapse text-sm">
