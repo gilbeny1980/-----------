@@ -108,7 +108,11 @@ export default async function OnCallPage({
                       {week.map((cell, di) => (
                         <td
                           key={di}
-                          className={`h-16 w-[14.28%] border border-slate-800 p-1 align-top sm:h-20 ${
+                          className={`h-16 w-[14.28%] border p-1 align-top sm:h-20 ${
+                            cell?.isToday
+                              ? "border-2 border-sky-400"
+                              : "border-slate-800"
+                          } ${
                             cell?.isWeekend
                               ? "bg-amber-950/30"
                               : "bg-slate-900"
@@ -116,7 +120,13 @@ export default async function OnCallPage({
                         >
                           {cell && (
                             <div className="flex h-full flex-col">
-                              <span className="text-xs text-slate-500">
+                              <span
+                                className={
+                                  cell.isToday
+                                    ? "flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-xs font-bold text-slate-900"
+                                    : "text-xs text-slate-500"
+                                }
+                              >
                                 {cell.dayNum}
                               </span>
                               <span

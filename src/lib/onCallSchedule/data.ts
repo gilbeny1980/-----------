@@ -85,11 +85,21 @@ export type CalendarCell = {
   name: string | null;
   isWeekend: boolean;
   isFriday: boolean;
+  isToday: boolean;
 } | null;
+
+const ISRAEL_TIME_ZONE = "Asia/Jerusalem";
+
+function getTodayIso(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ISRAEL_TIME_ZONE }).format(
+    new Date(),
+  );
+}
 
 export function getCalendarWeeks(month: MonthRoster): CalendarCell[][] {
   const firstWeekday = new Date(month.year, month.monthNum - 1, 1).getDay();
   const daysInMonth = new Date(month.year, month.monthNum, 0).getDate();
+  const todayIso = getTodayIso();
 
   const cells: CalendarCell[] = [];
   for (let i = 0; i < firstWeekday; i++) cells.push(null);
@@ -102,6 +112,7 @@ export function getCalendarWeeks(month: MonthRoster): CalendarCell[][] {
       name: month.days[iso] ?? null,
       isWeekend: weekday === 5 || weekday === 6,
       isFriday: weekday === 5,
+      isToday: iso === todayIso,
     });
   }
   while (cells.length % 7 !== 0) cells.push(null);
