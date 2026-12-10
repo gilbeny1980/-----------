@@ -38,6 +38,7 @@ export function CalendarGrid({
   birthdays,
   admin,
   autoEdit = false,
+  employeeNames,
 }: {
   weeks: CalendarCell[][];
   notes: CalendarNote[];
@@ -45,6 +46,7 @@ export function CalendarGrid({
   birthdays: Birthday[];
   admin: boolean;
   autoEdit?: boolean;
+  employeeNames: string[];
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [selected, setSelected] = useState<string | null>(() => {
@@ -335,8 +337,14 @@ export function CalendarGrid({
                       ? "שם העובד"
                       : "שם האירוע"
                 }
+                list="employee-names-inline"
                 className="min-w-[120px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
               />
+              <datalist id="employee-names-inline">
+                {employeeNames.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
               <input
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}

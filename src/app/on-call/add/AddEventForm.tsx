@@ -24,7 +24,6 @@ export function AddEventForm({
     null,
   );
 
-  const showEmployeeList = category === "on_call" || category === "birthday";
   const textPlaceholder =
     category === "on_call"
       ? "שם העובד הכונן"
@@ -92,17 +91,15 @@ export function AddEventForm({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={textPlaceholder}
-          list={showEmployeeList ? "employee-names" : undefined}
+          list="employee-names"
           required
           className="w-full rounded border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100"
         />
-        {showEmployeeList && (
-          <datalist id="employee-names">
-            {employeeNames.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-        )}
+        <datalist id="employee-names">
+          {employeeNames.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
       </div>
 
       <div>

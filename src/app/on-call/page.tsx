@@ -75,14 +75,16 @@ export default async function OnCallPage({
   ];
 
   const electricians = await prisma.electrician.findMany({
-    where: { active: true, birthDate: { not: null } },
+    where: { active: true },
+    orderBy: { name: "asc" },
   });
   const birthdays = electricians
-    .filter((e) => e.birthDate!.getMonth() + 1 === monthNum)
+    .filter((e) => e.birthDate && e.birthDate.getMonth() + 1 === monthNum)
     .map((e) => ({
       date: `${year}-${String(monthNum).padStart(2, "0")}-${String(e.birthDate!.getDate()).padStart(2, "0")}`,
       name: e.name,
     }));
+  const employeeNames = electricians.map((e) => e.name);
 
   return (
     <div className="flex-1 bg-slate-950 p-4 text-white">
@@ -136,6 +138,7 @@ export default async function OnCallPage({
           birthdays={birthdays}
           admin={admin}
           autoEdit={edit === "1"}
+          employeeNames={employeeNames}
         />
 
         {Object.keys(roster.totals).length > 0 && (
