@@ -8,16 +8,11 @@ import {
   getEmployeeColor,
   getMonthRoster,
 } from "@/lib/onCallSchedule/data";
+import { getCalendarNotesForMonth } from "@/app/actions";
+import { isAdmin } from "@/lib/role";
+import { CalendarGrid } from "./CalendarGrid";
 
-const WEEKDAY_HEADERS = [
-  "ראשון",
-  "שני",
-  "שלישי",
-  "רביעי",
-  "חמישי",
-  "שישי",
-  "שבת",
-];
+export const dynamic = "force-dynamic";
 
 export default async function OnCallPage({
   searchParams,
@@ -39,11 +34,18 @@ export default async function OnCallPage({
       : availableMonths[availableMonths.length - 1];
   const roster = month ? getMonthRoster(year, month) : null;
 
+  const admin = await isAdmin();
+  const notes = roster
+    ? await getCalendarNotesForMonth(
+        `${roster.year}-${String(roster.monthNum).padStart(2, "0")}`,
+      )
+    : [];
+
   return (
     <div className="flex-1 bg-slate-950 p-4 text-white">
       <section className="mx-auto max-w-3xl rounded-xl border border-slate-800 bg-slate-900 p-4">
         <h1 className="mb-4 flex items-center gap-2 text-lg font-bold text-emerald-300">
-          <span>📅</span> מי כונן
+          <span>📅</span> לוח שנה חשמליה
         </h1>
 
         {years.length > 1 && (
@@ -84,71 +86,11 @@ export default async function OnCallPage({
           <p className="p-6 text-center text-slate-400">אין נתונים לחודש זה</p>
         ) : (
           <>
-            <div dir="rtl" className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr>
-                    {WEEKDAY_HEADERS.map((label, i) => (
-                      <th
-                        key={label}
-                        className={`border border-slate-800 px-1 py-2 text-center font-bold ${
-                          i >= 5
-                            ? "bg-amber-900/40 text-amber-300"
-                            : "bg-slate-800 text-slate-300"
-                        }`}
-                      >
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {getCalendarWeeks(roster).map((week, wi) => (
-                    <tr key={wi}>
-                      {week.map((cell, di) => (
-                        <td
-                          key={di}
-                          className={`h-16 w-[14.28%] border p-1 align-top sm:h-20 ${
-                            cell?.isToday
-                              ? "border-2 border-sky-400"
-                              : "border-slate-800"
-                          } ${
-                            cell?.isWeekend
-                              ? "bg-amber-950/30"
-                              : "bg-slate-900"
-                          }`}
-                        >
-                          {cell && (
-                            <div className="flex h-full flex-col">
-                              <span
-                                className={
-                                  cell.isToday
-                                    ? "flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-xs font-bold text-slate-900"
-                                    : "text-xs text-slate-500"
-                                }
-                              >
-                                {cell.dayNum}
-                              </span>
-                              <span
-                                className={`mt-1 text-xs font-bold leading-tight sm:text-sm ${
-                                  cell.name
-                                    ? cell.isFriday
-                                      ? "text-amber-300"
-                                      : getEmployeeColor(cell.name)
-                                    : "text-slate-600"
-                                }`}
-                              >
-                                {cell.name ?? "—"}
-                              </span>
-                            </div>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CalendarGrid
+              weeks={getCalendarWeeks(roster)}
+              notes={notes}
+              admin={admin}
+            />
 
             {Object.keys(roster.totals).length > 0 && (
               <div className="mt-4">

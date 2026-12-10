@@ -71,6 +71,21 @@ export function getEmployeeColor(name: string): string {
   return EMPLOYEE_COLORS[hashString(name) % EMPLOYEE_COLORS.length];
 }
 
+export const CALENDAR_NOTE_CATEGORIES = [
+  { id: "training", label: "הדרכה", icon: "🎓" },
+  { id: "location", label: "מיקום", icon: "📍" },
+  { id: "birthday", label: "יום הולדת", icon: "🎂" },
+  { id: "vacation", label: "חופשה", icon: "🏖️" },
+  { id: "other", label: "אחר", icon: "📝" },
+] as const;
+
+export function getCategoryMeta(id: string) {
+  return (
+    CALENDAR_NOTE_CATEGORIES.find((c) => c.id === id) ??
+    CALENDAR_NOTE_CATEGORIES[CALENDAR_NOTE_CATEGORIES.length - 1]
+  );
+}
+
 export function getMonthRoster(year: string, month: string): MonthRoster | null {
   return DATA[year]?.[month] ?? null;
 }

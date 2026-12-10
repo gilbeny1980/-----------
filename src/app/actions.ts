@@ -650,3 +650,49 @@ export async function syncOpenFaultsManually(
 
   return { success: `עודכן בהצלחה - ${openFaults.length} תקלות פתוחות` };
 }
+
+export type CalendarNote = {
+  id: string;
+  date: string;
+  category: string;
+  text: string;
+};
+
+export async function getCalendarNotesForMonth(
+  yearMonth: string,
+): Promise<CalendarNote[]> {
+  return prisma.calendarNote.findMany({
+    where: { date: { startsWith: yearMonth } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function addCalendarNote(
+  date: string,
+  category: string,
+  text: string,
+): Promise<{ error: string } | { note: CalendarNote }> {
+  await assertAdmin();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return { error: "תאריך לא תקין" };
+  }
+  const trimmedText = text.trim();
+  if (!trimmedText) {
+    return { error: "יש להזין טקסט" };
+  }
+
+  const note = await prisma.calendarNote.create({
+    data: { date, category, text: trimmedText },
+  });
+
+  revalidatePath("/on-call");
+
+  return { note };
+}
+
+export async function deleteCalendarNote(id: string): Promise<void> {
+  await assertAdmin();
+  await prisma.calendarNote.delete({ where: { id } });
+  revalidatePath("/on-call");
+}

@@ -106,18 +106,9 @@ export default async function DisplayPage() {
               <span className="font-bold">צריכת שנאים</span>
             </Link>
             <ServiceProviderPicker categories={serviceCategories} />
-            <a
-              href="https://project-4lc5n.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={HEADER_CARD_CLASS}
-            >
-              <span className="text-lg">👷</span>
-              <span className="font-bold">משימות עובדים</span>
-            </a>
             <Link href="/on-call" className={HEADER_CARD_CLASS}>
               <span className="text-lg">📅</span>
-              <span className="font-bold">מי כונן</span>
+              <span className="font-bold">לוח שנה חשמליה</span>
             </Link>
           </div>
         </div>

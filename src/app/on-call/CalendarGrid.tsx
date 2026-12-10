@@ -1,0 +1,252 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import {
+  addCalendarNote,
+  deleteCalendarNote,
+  type CalendarNote,
+} from "@/app/actions";
+import {
+  CALENDAR_NOTE_CATEGORIES,
+  getCategoryMeta,
+  getEmployeeColor,
+  type CalendarCell,
+} from "@/lib/onCallSchedule/data";
+
+const WEEKDAY_HEADERS = [
+  "ראשון",
+  "שני",
+  "שלישי",
+  "רביעי",
+  "חמישי",
+  "שישי",
+  "שבת",
+];
+
+export function CalendarGrid({
+  weeks,
+  notes: initialNotes,
+  admin,
+}: {
+  weeks: CalendarCell[][];
+  notes: CalendarNote[];
+  admin: boolean;
+}) {
+  const [notes, setNotes] = useState(initialNotes);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [category, setCategory] = useState<string>(
+    CALENDAR_NOTE_CATEGORIES[0].id,
+  );
+  const [text, setText] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const notesByDate = new Map<string, CalendarNote[]>();
+  for (const n of notes) {
+    const arr = notesByDate.get(n.date) ?? [];
+    arr.push(n);
+    notesByDate.set(n.date, arr);
+  }
+
+  function selectDay(date: string) {
+    setSelected((prev) => (prev === date ? null : date));
+    setEditMode(false);
+    setText("");
+  }
+
+  function handleAdd() {
+    if (!selected || !text.trim()) return;
+    const date = selected;
+    const chosenCategory = category;
+    const chosenText = text.trim();
+    startTransition(async () => {
+      const result = await addCalendarNote(date, chosenCategory, chosenText);
+      if ("note" in result) {
+        setNotes((prev) => [...prev, result.note]);
+        setText("");
+      }
+    });
+  }
+
+  function handleDelete(id: string) {
+    startTransition(async () => {
+      await deleteCalendarNote(id);
+      setNotes((prev) => prev.filter((n) => n.id !== id));
+    });
+  }
+
+  const selectedNotes = selected ? (notesByDate.get(selected) ?? []) : [];
+
+  return (
+    <>
+      <div
+        dir="rtl"
+        className="overflow-x-auto rounded-lg border border-slate-800"
+      >
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              {WEEKDAY_HEADERS.map((label, i) => (
+                <th
+                  key={label}
+                  className={`border border-slate-800 px-1 py-2 text-center font-bold ${
+                    i >= 5
+                      ? "bg-amber-900/40 text-amber-300"
+                      : "bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((week, wi) => (
+              <tr key={wi}>
+                {week.map((cell, di) => {
+                  const dayNotes = cell ? (notesByDate.get(cell.date) ?? []) : [];
+                  const isSelected = cell?.date === selected;
+                  return (
+                    <td
+                      key={di}
+                      onClick={() => cell && selectDay(cell.date)}
+                      className={`h-16 w-[14.28%] border p-1 align-top sm:h-20 ${
+                        cell ? "cursor-pointer" : ""
+                      } ${
+                        isSelected
+                          ? "border-2 border-fuchsia-400"
+                          : cell?.isToday
+                            ? "border-2 border-sky-400"
+                            : "border-slate-800"
+                      } ${cell?.isWeekend ? "bg-amber-950/30" : "bg-slate-900"}`}
+                    >
+                      {cell && (
+                        <div className="flex h-full flex-col">
+                          <span
+                            className={
+                              cell.isToday
+                                ? "flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-xs font-bold text-slate-900"
+                                : "text-xs text-slate-500"
+                            }
+                          >
+                            {cell.dayNum}
+                          </span>
+                          <span
+                            className={`mt-1 text-xs font-bold leading-tight sm:text-sm ${
+                              cell.name
+                                ? cell.isFriday
+                                  ? "text-amber-300"
+                                  : getEmployeeColor(cell.name)
+                                : "text-slate-600"
+                            }`}
+                          >
+                            {cell.name ?? "—"}
+                          </span>
+                          {dayNotes.length > 0 && (
+                            <span className="mt-auto text-xs">
+                              {dayNotes
+                                .slice(0, 3)
+                                .map((n) => getCategoryMeta(n.category).icon)
+                                .join(" ")}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selected && (
+        <div className="mt-3 rounded-lg border border-slate-700 bg-slate-800/60 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-200">{selected}</h3>
+            <div className="flex items-center gap-1">
+              {admin && (
+                <button
+                  type="button"
+                  onClick={() => setEditMode((v) => !v)}
+                  aria-label="עריכה"
+                  className="rounded px-2 py-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+                >
+                  ⋮
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="סגירה"
+                className="rounded px-2 py-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {selectedNotes.length === 0 ? (
+            <p className="text-xs text-slate-500">אין פרטים ליום זה</p>
+          ) : (
+            <ul className="space-y-1">
+              {selectedNotes.map((n) => {
+                const meta = getCategoryMeta(n.category);
+                return (
+                  <li
+                    key={n.id}
+                    className="flex items-center justify-between gap-2 rounded bg-slate-900/60 px-2 py-1 text-xs"
+                  >
+                    <span>
+                      {meta.icon} {meta.label}: {n.text}
+                    </span>
+                    {admin && editMode && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(n.id)}
+                        className="shrink-0 text-red-400 hover:text-red-300"
+                      >
+                        מחיקה
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {admin && editMode && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+              >
+                {CALENDAR_NOTE_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.icon} {c.label}
+                  </option>
+                ))}
+              </select>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="פרטים..."
+                className="min-w-[140px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+              />
+              <button
+                type="button"
+                onClick={handleAdd}
+                disabled={isPending || !text.trim()}
+                className="rounded bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-600 disabled:opacity-50"
+              >
+                הוספה
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

@@ -163,3 +163,13 @@ model OpenFaultsSnapshot {
   faults    String
   updatedAt DateTime @updatedAt
 }
+
+model CalendarNote {
+  id        String   @id @default(cuid())
+  date      String
+  category  String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
