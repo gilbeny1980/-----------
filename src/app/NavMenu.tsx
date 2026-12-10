@@ -58,6 +58,13 @@ export function NavMenu({ admin }: { admin: boolean }) {
                   לוח שנה חשמליה
                 </Link>
                 <Link
+                  href="/on-call?edit=1"
+                  className="block px-4 py-2 hover:bg-slate-800"
+                  onClick={() => setIsOpen(false)}
+                >
+                  הוספת אירוע ללוח שנה
+                </Link>
+                <Link
                   href="/announcements"
                   className="block px-4 py-2 hover:bg-slate-800"
                   onClick={() => setIsOpen(false)}

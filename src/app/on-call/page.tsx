@@ -21,11 +21,11 @@ export const dynamic = "force-dynamic";
 export default async function OnCallPage({
   searchParams,
 }: {
-  searchParams: Promise<{ year?: string; month?: string }>;
+  searchParams: Promise<{ year?: string; month?: string; edit?: string }>;
 }) {
   const years = getAllYears();
   const months = getAllMonths();
-  const { year: yearParam, month: monthParam } = await searchParams;
+  const { year: yearParam, month: monthParam, edit } = await searchParams;
   const now = new Date();
   const currentMonthName = months[now.getMonth()];
 
@@ -122,6 +122,7 @@ export default async function OnCallPage({
           holidays={holidays}
           birthdays={birthdays}
           admin={admin}
+          autoEdit={edit === "1"}
         />
 
         {Object.keys(roster.totals).length > 0 && (

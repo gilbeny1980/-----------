@@ -26,25 +26,32 @@ const WEEKDAY_HEADERS = [
 
 type Birthday = { date: string; name: string };
 
+function formatIsoDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
 export function CalendarGrid({
   weeks,
   notes: initialNotes,
   holidays,
   birthdays,
   admin,
+  autoEdit = false,
 }: {
   weeks: CalendarCell[][];
   notes: CalendarNote[];
   holidays: Holiday[];
   birthdays: Birthday[];
   admin: boolean;
+  autoEdit?: boolean;
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [selected, setSelected] = useState<string | null>(() => {
     const todayCell = weeks.flat().find((c) => c?.isToday);
     return todayCell ? todayCell.date : null;
   });
-  const [editMode, setEditMode] = useState(false);
+  const [editMode, setEditMode] = useState(() => admin && autoEdit);
   const [category, setCategory] = useState<string>(
     CALENDAR_NOTE_CATEGORIES[0].id,
   );
@@ -204,7 +211,9 @@ export function CalendarGrid({
       {selected && (
         <div className="mt-3 rounded-lg border border-slate-700 bg-slate-800/60 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-200">{selected}</h3>
+            <h3 className="text-sm font-bold text-slate-200">
+              {formatIsoDate(selected)}
+            </h3>
             <div className="flex items-center gap-1">
               {admin && (
                 <button
