@@ -11,6 +11,7 @@ import {
   type MonthRoster,
 } from "@/lib/onCallSchedule/data";
 import { getIsraeliHolidaysForMonth } from "@/lib/onCallSchedule/holidays";
+import { getIslamicHolidaysForMonth } from "@/lib/onCallSchedule/islamicHolidays";
 import { getCalendarNotesForMonth } from "@/app/actions";
 import { isAdmin } from "@/lib/role";
 import { CalendarGrid } from "./CalendarGrid";
@@ -55,7 +56,10 @@ export default async function OnCallPage({
   const admin = await isAdmin();
   const yearMonth = `${year}-${String(monthNum).padStart(2, "0")}`;
   const notes = await getCalendarNotesForMonth(yearMonth);
-  const holidays = getIsraeliHolidaysForMonth(Number(year), monthNum);
+  const holidays = [
+    ...getIsraeliHolidaysForMonth(Number(year), monthNum),
+    ...getIslamicHolidaysForMonth(Number(year), monthNum),
+  ];
 
   const electricians = await prisma.electrician.findMany({
     where: { active: true, birthDate: { not: null } },

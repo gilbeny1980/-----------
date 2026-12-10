@@ -15,6 +15,7 @@
     "@prisma/client": "^7.10.0",
     "better-sqlite3": "^13.0.3",
     "html5-qrcode": "^2.3.8",
+    "moment-hijri": "^3.0.0",
     "next": "16.3.5",
     "openai": "^4.104.0",
     "prisma": "^7.10.0",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/moment-hijri": "^2.1.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

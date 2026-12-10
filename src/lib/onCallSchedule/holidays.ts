@@ -3,25 +3,24 @@ import { HebrewCalendar } from "@hebcal/core";
 export type Holiday = {
   date: string;
   label: string;
-  icon: string;
 };
 
-const HOLIDAY_DEFS: { test: RegExp; label: string; icon: string }[] = [
-  { test: /^Rosh Hashana/, label: "ראש השנה", icon: "🍎" },
-  { test: /^Yom Kippur$/, label: "יום כיפור", icon: "🕊️" },
-  { test: /^Sukkot/, label: "סוכות", icon: "🌿" },
-  { test: /^Shmini Atzeret/, label: "שמחת תורה", icon: "📜" },
-  { test: /^Chanukah/, label: "חנוכה", icon: "🕎" },
-  { test: /^Tu BiShvat/, label: 'ט"ו בשבט', icon: "🌳" },
-  { test: /^Purim$|^Shushan Purim/, label: "פורים", icon: "🎭" },
-  { test: /^Pesach (I|II|III|IV|V|VI|VII)\b/, label: "פסח", icon: "🍷" },
-  { test: /^Yom HaShoah/, label: "יום השואה", icon: "🕯️" },
-  { test: /^Yom HaZikaron/, label: "יום הזיכרון", icon: "🕯️" },
-  { test: /^Yom HaAtzma/, label: "יום העצמאות", icon: "🇮🇱" },
-  { test: /^Lag BaOmer/, label: 'ל"ג בעומר', icon: "🔥" },
-  { test: /^Yom Yerushalayim/, label: "יום ירושלים", icon: "🏛️" },
-  { test: /^Shavuot/, label: "שבועות", icon: "🌾" },
-  { test: /^Tish'a B'Av/, label: "תשעה באב", icon: "🕯️" },
+const HOLIDAY_DEFS: { test: RegExp; label: string }[] = [
+  { test: /^Rosh Hashana/, label: "ראש השנה" },
+  { test: /^Yom Kippur$/, label: "יום כיפור" },
+  { test: /^Sukkot/, label: "סוכות" },
+  { test: /^Shmini Atzeret/, label: "שמחת תורה" },
+  { test: /^Chanukah/, label: "חנוכה" },
+  { test: /^Tu BiShvat/, label: 'ט"ו בשבט' },
+  { test: /^Purim$|^Shushan Purim/, label: "פורים" },
+  { test: /^Pesach (I|II|III|IV|V|VI|VII)\b/, label: "פסח" },
+  { test: /^Yom HaShoah/, label: "יום השואה" },
+  { test: /^Yom HaZikaron/, label: "יום הזיכרון" },
+  { test: /^Yom HaAtzma/, label: "יום העצמאות" },
+  { test: /^Lag BaOmer/, label: 'ל"ג בעומר' },
+  { test: /^Yom Yerushalayim/, label: "יום ירושלים" },
+  { test: /^Shavuot/, label: "שבועות" },
+  { test: /^Tish'a B'Av/, label: "תשעה באב" },
 ];
 
 const cache = new Map<number, Holiday[]>();
@@ -51,7 +50,7 @@ export function getIsraeliHolidaysForYear(year: number): Holiday[] {
     if (!def) continue;
     const date = ev.getDate().greg();
     const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    results.push({ date: iso, label: def.label, icon: def.icon });
+    results.push({ date: iso, label: def.label });
   }
 
   cache.set(year, results);

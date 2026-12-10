@@ -137,8 +137,8 @@ export function CalendarGrid({
                   const dayBirthdays = cell
                     ? (birthdaysByDate.get(cell.date) ?? [])
                     : [];
-                  const icons = [
-                    ...dayHolidays.map((h) => h.icon),
+                  const badges = [
+                    ...dayHolidays.map((h) => h.label),
                     ...dayBirthdays.map(() => "🎂"),
                     ...dayNotes.map((n) => getCategoryMeta(n.category).icon),
                   ];
@@ -185,9 +185,9 @@ export function CalendarGrid({
                           >
                             {cell.name ?? "—"}
                           </span>
-                          {icons.length > 0 && (
-                            <span className="mt-auto text-xs">
-                              {icons.slice(0, 3).join(" ")}
+                          {badges.length > 0 && (
+                            <span className="mt-auto w-full truncate text-[9px] leading-tight text-violet-300">
+                              {badges.slice(0, 2).join(" · ")}
                             </span>
                           )}
                         </div>
@@ -240,7 +240,7 @@ export function CalendarGrid({
                   key={h.label}
                   className="rounded bg-violet-950/50 px-2 py-1 text-xs text-violet-300"
                 >
-                  {h.icon} {h.label}
+                  {h.label}
                 </li>
               ))}
               {selectedBirthdays.map((b) => (
