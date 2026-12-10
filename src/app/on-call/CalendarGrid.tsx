@@ -40,7 +40,10 @@ export function CalendarGrid({
   admin: boolean;
 }) {
   const [notes, setNotes] = useState(initialNotes);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() => {
+    const todayCell = weeks.flat().find((c) => c?.isToday);
+    return todayCell ? todayCell.date : null;
+  });
   const [editMode, setEditMode] = useState(false);
   const [category, setCategory] = useState<string>(
     CALENDAR_NOTE_CATEGORIES[0].id,
@@ -149,19 +152,23 @@ export function CalendarGrid({
                       } ${
                         isSelected
                           ? "border-2 border-fuchsia-400"
-                          : cell?.isToday
-                            ? "border-2 border-sky-400"
-                            : dayHolidays.length > 0
-                              ? "border-2 border-violet-500"
-                              : "border-slate-800"
-                      } ${cell?.isWeekend ? "bg-amber-950/30" : "bg-slate-900"}`}
+                          : dayHolidays.length > 0
+                            ? "border-2 border-violet-500"
+                            : "border-slate-800"
+                      } ${
+                        cell?.isToday
+                          ? "bg-sky-700/40"
+                          : cell?.isWeekend
+                            ? "bg-amber-950/30"
+                            : "bg-slate-900"
+                      }`}
                     >
                       {cell && (
-                        <div className="flex h-full flex-col">
+                        <div className="flex h-full flex-col items-center text-center">
                           <span
                             className={
                               cell.isToday
-                                ? "flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-xs font-bold text-slate-900"
+                                ? "text-xs font-bold text-sky-200"
                                 : "text-xs text-slate-500"
                             }
                           >
