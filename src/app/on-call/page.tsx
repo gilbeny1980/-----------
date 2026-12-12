@@ -69,6 +69,14 @@ export default async function OnCallPage({
   }
   const effectiveRoster: MonthRoster = { ...roster, days: mergedDays };
 
+  // Computed from what's actually shown on the calendar (not the
+  // spreadsheet's own separate summary tables), so the count always
+  // matches a name you can actually find on the grid.
+  const computedTotals: Record<string, number> = {};
+  for (const name of Object.values(mergedDays)) {
+    if (name) computedTotals[name] = (computedTotals[name] ?? 0) + 1;
+  }
+
   const holidays = [
     ...getIsraeliHolidaysForMonth(Number(year), monthNum),
     ...getIslamicHolidaysForMonth(Number(year), monthNum),
@@ -89,9 +97,17 @@ export default async function OnCallPage({
   return (
     <div className="flex-1 bg-slate-950 p-4 text-white">
       <section className="mx-auto max-w-3xl rounded-xl border border-slate-800 bg-slate-900 p-4">
-        <h1 className="mb-4 flex items-center gap-2 text-lg font-bold text-emerald-300">
-          <span>📅</span> לוח שנה חשמליה
-        </h1>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h1 className="flex items-center gap-2 text-lg font-bold text-emerald-300">
+            <span>📅</span> לוח שנה חשמליה
+          </h1>
+          <Link
+            href="/"
+            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-300 hover:border-slate-500"
+          >
+            חזרה למסך הבית
+          </Link>
+        </div>
 
         <div className="mb-3 flex flex-wrap gap-2">
           {years.map((y) => (
@@ -141,13 +157,13 @@ export default async function OnCallPage({
           employeeNames={employeeNames}
         />
 
-        {Object.keys(roster.totals).length > 0 && (
+        {Object.keys(computedTotals).length > 0 && (
           <div className="mt-4">
             <h2 className="mb-2 text-sm font-bold text-slate-300">
               סה&quot;כ כוננויות לחודש
             </h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {Object.entries(roster.totals).map(([name, count]) => (
+              {Object.entries(computedTotals).map(([name, count]) => (
                 <div
                   key={name}
                   className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/60 px-3 py-2"
