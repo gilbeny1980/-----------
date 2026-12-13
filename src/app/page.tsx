@@ -12,6 +12,7 @@ import { getWorkOrdersTitle } from "@/lib/settings";
 import { HEADER_CARD_CLASS } from "@/lib/uiStyles";
 import { getCalendarNotesForDate } from "@/app/actions";
 import { getCategoryMeta, getOnCallForDate, getTodayIso } from "@/lib/onCallSchedule/data";
+import { AutoRefresh } from "./AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +107,7 @@ export default async function DisplayPage() {
 
   return (
     <div className="flex-1 flex flex-col bg-slate-950 text-white [color-scheme:dark]">
-      <meta httpEquiv="refresh" content="60" />
+      <AutoRefresh intervalMs={60000} />
 
       <div className="relative flex flex-col gap-4 border-b border-slate-800 px-6 py-5">
         <div>
