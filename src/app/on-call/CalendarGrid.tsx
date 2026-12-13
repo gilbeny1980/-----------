@@ -178,9 +178,7 @@ export function CalendarGrid({
                       } ${
                         isSelected
                           ? "border-2 border-fuchsia-400"
-                          : dayHolidays.length > 0
-                            ? "border-2 border-violet-500"
-                            : "border-slate-800"
+                          : "border-slate-800"
                       } ${
                         cell?.isToday
                           ? "bg-sky-700/40"
