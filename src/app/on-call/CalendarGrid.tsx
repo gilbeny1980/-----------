@@ -167,7 +167,7 @@ export function CalendarGrid({
                     <td
                       key={di}
                       onClick={() => cell && selectDay(cell.date)}
-                      className={`h-16 w-[14.28%] border p-1 align-top sm:h-20 ${
+                      className={`h-20 w-[14.28%] border p-1 align-top sm:h-24 ${
                         cell ? "cursor-pointer" : ""
                       } ${
                         isSelected
@@ -206,7 +206,7 @@ export function CalendarGrid({
                             {cell.name ?? "—"}
                           </span>
                           {badges.length > 0 && (
-                            <span className="mt-auto w-full truncate text-[9px] leading-tight text-violet-300">
+                            <span className="mt-auto w-full truncate text-xs leading-tight text-violet-300 sm:text-sm">
                               {badges.slice(0, 2).join(" · ")}
                             </span>
                           )}
