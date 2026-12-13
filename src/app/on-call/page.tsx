@@ -72,15 +72,12 @@ export default async function OnCallPage({
 
   // Computed from what's actually shown on the calendar (not the
   // spreadsheet's own separate summary tables), so the count always
-  // matches a name you can actually find on the grid. Saturdays are
-  // excluded - they're a separate duty (whoever's weekly block happens
-  // to span a Saturday isn't who's actually on call that day).
+  // matches a name you can actually find on the grid. Now that Saturday
+  // (and the split Friday shifts) are correctly attributed via imported
+  // "כונן" overrides, every day counts normally - no exclusion needed.
   const computedTotals: Record<string, number> = {};
-  for (const [date, name] of Object.entries(mergedDays)) {
+  for (const name of Object.values(mergedDays)) {
     if (!name) continue;
-    const [y, m, d] = date.split("-").map(Number);
-    const isSaturday = new Date(y, m - 1, d).getDay() === 6;
-    if (isSaturday) continue;
     computedTotals[name] = (computedTotals[name] ?? 0) + 1;
   }
 
