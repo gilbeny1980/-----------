@@ -8,8 +8,10 @@ import {
 } from "@/app/actions";
 import {
   CALENDAR_NOTE_CATEGORIES,
+  WEEKEND_SHIFT_LABELS,
   getCategoryMeta,
   getEmployeeColor,
+  isWeekendDate,
   type CalendarCell,
 } from "@/lib/onCallSchedule/data";
 import type { Holiday } from "@/lib/onCallSchedule/holidays";
@@ -59,7 +61,11 @@ export function CalendarGrid({
   );
   const [text, setText] = useState("");
   const [details, setDetails] = useState("");
+  const [shift, setShift] = useState<string>(WEEKEND_SHIFT_LABELS[0]);
   const [isPending, startTransition] = useTransition();
+
+  const showShiftSelect =
+    category === "on_call" && selected !== null && isWeekendDate(selected);
 
   const notesByDate = new Map<string, CalendarNote[]>();
   for (const n of notes) {
@@ -94,7 +100,7 @@ export function CalendarGrid({
     const date = selected;
     const chosenCategory = category;
     const chosenText = text.trim();
-    const chosenDetails = details.trim();
+    const chosenDetails = showShiftSelect ? shift : details.trim();
     startTransition(async () => {
       const result = await addCalendarNote(
         date,
@@ -280,6 +286,12 @@ export function CalendarGrid({
             <ul className="space-y-1">
               {selectedNotes.map((n) => {
                 const meta = getCategoryMeta(n.category);
+                const isWeekendShift =
+                  n.category === "on_call" &&
+                  n.details &&
+                  (WEEKEND_SHIFT_LABELS as readonly string[]).includes(
+                    n.details,
+                  );
                 return (
                   <li
                     key={n.id}
@@ -291,9 +303,10 @@ export function CalendarGrid({
                   >
                     <span>
                       <span className="font-bold">
-                        {meta.icon} {meta.label}: {n.text}
+                        {meta.icon}{" "}
+                        {isWeekendShift ? n.details : meta.label}: {n.text}
                       </span>
-                      {n.details && (
+                      {n.details && !isWeekendShift && (
                         <span className="mt-0.5 block text-[10px] text-slate-400">
                           {n.details}
                         </span>
@@ -345,12 +358,26 @@ export function CalendarGrid({
                   <option key={name} value={name} />
                 ))}
               </datalist>
-              <input
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-                placeholder="מיקום / שעה (לא חובה)"
-                className="min-w-[140px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
-              />
+              {showShiftSelect ? (
+                <select
+                  value={shift}
+                  onChange={(e) => setShift(e.target.value)}
+                  className="min-w-[140px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+                >
+                  {WEEKEND_SHIFT_LABELS.map((label) => (
+                    <option key={label} value={label}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  placeholder="מיקום / שעה (לא חובה)"
+                  className="min-w-[140px] flex-1 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+                />
+              )}
               <button
                 type="button"
                 onClick={handleAdd}

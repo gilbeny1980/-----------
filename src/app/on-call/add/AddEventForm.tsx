@@ -5,7 +5,9 @@ import Link from "next/link";
 import { addCalendarNote } from "@/app/actions";
 import {
   CALENDAR_NOTE_CATEGORIES,
+  WEEKEND_SHIFT_LABELS,
   getMonthNameByNum,
+  isWeekendDate,
 } from "@/lib/onCallSchedule/data";
 
 export function AddEventForm({
@@ -19,6 +21,7 @@ export function AddEventForm({
   const [category, setCategory] = useState<string>("on_call");
   const [text, setText] = useState("");
   const [details, setDetails] = useState("");
+  const [shift, setShift] = useState<string>(WEEKEND_SHIFT_LABELS[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(
     null,
@@ -33,6 +36,7 @@ export function AddEventForm({
 
   const [year, month] = date.split("-");
   const viewHref = `/on-call?year=${year}&month=${encodeURIComponent(getMonthNameByNum(Number(month)))}`;
+  const showShiftSelect = category === "on_call" && isWeekendDate(date);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,7 +47,7 @@ export function AddEventForm({
       date,
       category,
       text.trim(),
-      details.trim(),
+      showShiftSelect ? shift : details.trim(),
     );
     setIsSubmitting(false);
     if ("error" in result) {
@@ -102,17 +106,34 @@ export function AddEventForm({
         </datalist>
       </div>
 
-      <div>
-        <label className="mb-1 block text-xs text-slate-400">
-          פרטים נוספים - מיקום / שעה (לא חובה)
-        </label>
-        <input
-          value={details}
-          onChange={(e) => setDetails(e.target.value)}
-          placeholder="לדוגמה: חדר ישיבות הנדסה, 14:00"
-          className="w-full rounded border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100"
-        />
-      </div>
+      {showShiftSelect ? (
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">משמרת</label>
+          <select
+            value={shift}
+            onChange={(e) => setShift(e.target.value)}
+            className="w-full rounded border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100"
+          >
+            {WEEKEND_SHIFT_LABELS.map((label) => (
+              <option key={label} value={label}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <div>
+          <label className="mb-1 block text-xs text-slate-400">
+            פרטים נוספים - מיקום / שעה (לא חובה)
+          </label>
+          <input
+            value={details}
+            onChange={(e) => setDetails(e.target.value)}
+            placeholder="לדוגמה: חדר ישיבות הנדסה, 14:00"
+            className="w-full rounded border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100"
+          />
+        </div>
+      )}
 
       <button
         type="submit"

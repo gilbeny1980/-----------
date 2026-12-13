@@ -105,6 +105,23 @@ export function getCategoryMeta(id: string) {
   );
 }
 
+export const WEEKEND_SHIFT_LABELS = [
+  "שישי בוקר",
+  "שישי 12:00-19:00",
+  "שישי-שבת 19:00-07:00",
+  "שבת 07:00-19:00",
+] as const;
+
+export function getWeekdayNum(dateIso: string): number {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+export function isWeekendDate(dateIso: string): boolean {
+  const day = getWeekdayNum(dateIso);
+  return day === 5 || day === 6;
+}
+
 export function getMonthRoster(year: string, month: string): MonthRoster | null {
   return DATA[year]?.[month] ?? null;
 }
