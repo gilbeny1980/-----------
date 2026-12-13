@@ -125,9 +125,9 @@ export function CalendarGrid({
     <>
       <div
         dir="ltr"
-        className="overflow-x-auto rounded-lg border border-slate-800"
+        className="overflow-x-auto rounded-lg border border-slate-800 [overscroll-behavior-x:contain]"
       >
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
           <thead>
             <tr>
               {WEEKDAY_HEADERS.map((label, i) => (
