@@ -37,7 +37,7 @@ export function YearMonthPicker({
       <select
         value={month}
         onChange={(e) => go(year, e.target.value)}
-        className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-200"
+        className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-200"
       >
         {months.map((m) => (
           <option key={m} value={m}>
