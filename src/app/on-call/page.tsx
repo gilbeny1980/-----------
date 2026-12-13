@@ -15,6 +15,7 @@ import { getIslamicHolidaysForMonth } from "@/lib/onCallSchedule/islamicHolidays
 import { getCalendarNotesForMonth } from "@/app/actions";
 import { isAdmin } from "@/lib/role";
 import { CalendarGrid } from "./CalendarGrid";
+import { YearMonthPicker } from "./YearMonthPicker";
 
 export const dynamic = "force-dynamic";
 
@@ -115,37 +116,7 @@ export default async function OnCallPage({
           </Link>
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-2">
-          {years.map((y) => (
-            <Link
-              key={y}
-              href={`/on-call?year=${encodeURIComponent(y)}`}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
-                y === year
-                  ? "border-sky-600 bg-sky-900/50 text-sky-300"
-                  : "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500"
-              }`}
-            >
-              {y}
-            </Link>
-          ))}
-        </div>
-
-        <div dir="ltr" className="mb-4 flex flex-wrap justify-end gap-2">
-          {months.map((m) => (
-            <Link
-              key={m}
-              href={`/on-call?year=${encodeURIComponent(year)}&month=${encodeURIComponent(m)}`}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
-                m === month
-                  ? "border-emerald-600 bg-emerald-900/50 text-emerald-300"
-                  : "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500"
-              }`}
-            >
-              {m}
-            </Link>
-          ))}
-        </div>
+        <YearMonthPicker years={years} months={months} year={year} month={month} />
 
         {!hasAnyOnCallData && (
           <p className="mb-3 text-xs text-slate-500">
